@@ -1,28 +1,35 @@
 #!/bin/bash
+set -euo pipefail
 
-#!/bin/bash
+if [[ $# -lt 2 || $# -gt 3 || -z "$1" || -z "$2" ]]; then
+    echo "Usage: $0 EMAIL USERNAME [REPOSITORY_URL]" >&2
+    exit 2
+fi
+git config --global user.email "$1"
+git config --global user.name "$2"
 
-# Input arguments
-email=${1:-"jpl.hughes@btinternet.com"}
-name=${2:-"John Hughes"}
-github_url=${3:-""}
-
-# 0) Setup git
-git config --global user.email "$email"
-git config --global user.name "$name"
-
-# 1) Setup SSH key
-ssh-keygen -t ed25519 -C "$email"
-cat /root/.ssh/id_ed25519.pub
-read -p "Have you added the SSH key to https://github.com/settings/keys? (y/Y/yes to continue): " response
-while [[ ! "$response" =~ ^([yY][eE][sS]|[yY])$ ]]; do
-    read -p "Please type 'y', 'Y', or 'yes' after adding the SSH key: " response
+key="$HOME/.ssh/id_ed25519"
+if [[ ! -e "$key" && ! -e "$key.pub" ]]; then
+    mkdir -p "$HOME/.ssh"
+    ssh-keygen -t ed25519 -C "$1" -f "$key"
+elif [[ ! -f "$key" || ! -f "$key.pub" ]]; then
+    echo "Incomplete SSH key pair at $key. Check the existing files before continuing." >&2
+    exit 1
+fi
+cat "$key.pub"
+response=""
+until [[ $response =~ ^([yY][eE][sS]|[yY])$ ]]; do
+    read -r -p "Is this public key registered at https://github.com/settings/keys? (y/yes) " response
 done
 
-# 2) Project specific setup (if github_url is provided)
-if [ -n "$github_url" ]; then
-    git clone "$github_url"
-    repo_name=$(basename "$github_url" .git)
+if [[ -n ${3:-} ]]; then
+    repo_name=$(basename "$3" .git)
+    if [[ ! -d "$repo_name/.git" ]]; then
+        git clone -- "$3" "$repo_name"
+    elif [[ $(git -C "$repo_name" remote get-url origin) != "$3" ]]; then
+        echo "Existing checkout $repo_name has a different origin." >&2
+        exit 1
+    fi
     cd "$repo_name"
     uv pip install -r requirements.txt
 fi

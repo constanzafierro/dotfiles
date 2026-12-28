@@ -3,7 +3,46 @@ ZSH, Tmux, Vim and ssh setup on both local/remote machines.
 
 ## Installation
 
-From a pod: curl -s https://raw.githubusercontent.com/constanzafierro/dotfiles/master/runpod/runpod_setup.sh | bash
+### RunPod
+
+On a fresh Linux Pod, choose **one** setup. Each command clones these dotfiles
+into `~/git/dotfiles` if needed. Run from your home directory on the Pod as root.
+Use a Linux x86_64 Pod with a CUDA 12.8-compatible driver for inference.
+Training needs a CUDA 13.0 development image with a compatible driver and compiler.
+
+```bash
+# Inference and patching
+curl -fsSL https://raw.githubusercontent.com/constanzafierro/dotfiles/master/runpod/runpod_setup.sh | bash
+
+# Training with Axolotl, DeepSpeed and FlashAttention
+curl -fsSL https://raw.githubusercontent.com/constanzafierro/dotfiles/master/runpod/runpod_axolotl_setup.sh | bash
+
+# Lightweight notebooks
+curl -fsSL https://raw.githubusercontent.com/constanzafierro/dotfiles/master/runpod/runpod_simple_setup.sh | bash
+```
+
+Set `HF_TOKEN` and, if needed, `WANDB_API_KEY` in the Pod template using RunPod
+Secrets, or paste your exports into a private `~/.env_vars` before setup. See
+[RunPod setup notes](runpod/README.md) for private file permissions, storage,
+package choices and troubleshooting.
+
+After setup, run the following in Zsh. The existing Powerlevel10k config is ready to use.
+
+```bash
+cd ~
+sv
+python --version
+python -c 'import ipykernel'
+hf auth whoami     # If no token is configured, run hf auth login first.
+# Optional GitHub setup for cloning private repos
+~/git/dotfiles/runpod/setup_github.sh "you@example.com" "your-github-username"
+```
+
+Each profile uses one Python 3.12 environment at `~/.venv`. On an inference Pod,
+`sv` activates API inference, vLLM and patching together. On a training Pod,
+it activates Axolotl, DeepSpeed and FlashAttention.
+
+### Other machines
 
 ### Step 1
 Install dependencies (e.g. oh-my-zsh and related plugins), you can specify options to install specific programs: tmux, zsh, note that your dev-vm will already have tmux and zsh installed so you don't need to provide any options in this case, but you may need to provide these if you are installing locally. 

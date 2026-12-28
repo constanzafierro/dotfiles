@@ -1,0 +1,4 @@
+# Only for the inference Pod. These replace safety-tooling's conflicting pins.
+openai==2.14.0
+pydantic==2.12.5
+anthropic==0.71.0
