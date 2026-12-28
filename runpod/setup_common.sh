@@ -90,6 +90,11 @@ append_once() {
     fi
 }
 append_once "$HOME/.tmux.conf" "source $dotfiles/config/tmux.conf"
+# RunPod connections can start Bash even after chsh. Leave scripts and -c commands alone.
+append_once "$HOME/.bashrc" 'if [[ -n ${BASH_VERSION:-} && $- == *i* && -z ${BASH_EXECUTION_STRING:-} ]] && command -v zsh >/dev/null; then exec zsh -l; fi'
+# tmux reads SHELL when it starts. Keep its panes in their requested directories.
+append_once "$HOME/.zshrc" 'export SHELL="$(command -v zsh)"'
+append_once "$HOME/.zshrc" 'if [[ -o login && -z ${TMUX:-} ]]; then cd ~; fi'
 append_once "$HOME/.zshrc" "source $dotfiles/config/zshrc.sh"
 append_once "$HOME/.zshrc" 'if [[ -f "$HOME/.env_vars" ]]; then set -a; source "$HOME/.env_vars"; set +a; fi'
 append_once "$HOME/.zshrc" 'bindkey "^U" backward-kill-line'

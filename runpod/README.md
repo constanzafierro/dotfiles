@@ -61,6 +61,10 @@ file belongs in `~/.zshrc`. On an old Pod, check `git -C ~/git/dotfiles status -
 before committing. Updating the scripts cannot remove earlier copies. Rotate any
 credentials you previously exposed.
 
+Interactive Bash sessions that read `~/.bashrc` switch to Zsh automatically.
+Login sessions start in your home directory. New tmux panes keep their
+requested working directory. Use `bash --norc` for an interactive Bash prompt.
+
 `sv` activates `.venv` relative to the current directory. Run it at home before
 changing into a project. The scripts use the existing Powerlevel10k theme and
 configuration. Run `p10k configure` only if you want to change the prompt.
