@@ -1,0 +1,6 @@
+# Tested on Hendrix in patching/benchmark_nnceptor/check_safetytooling.sh.
+openai==3.76.1
+anthropic==2.25.0
+pydantic==2.14.4
+pillow==13.0.0
+llvmlite==0.47.0

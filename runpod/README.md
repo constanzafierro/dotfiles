@@ -19,7 +19,8 @@ Each profile uses one Python 3.12 environment at `~/.venv`.
 | Entry point | What `sv` activates |
 | --- | --- |
 | `runpod_simple_setup.sh` | ipykernel, HF CLI and W&B |
-| `runpod_setup.sh` | API inference, vLLM and patching |
+| `runpod_setup.sh` | API inference, vLLM and Transformers patching |
+| `runpod_setup.sh nnceptor` | NNceptor patching with vLLM 0.33.0 |
 | `runpod_axolotl_setup.sh` | Axolotl, DeepSpeed and FlashAttention |
 
 Run `sv` from home and select the `venv` kernel in Jupyter. In `rules-learning`,
@@ -33,6 +34,10 @@ python inference/api_inference.py --help
 python inference/patching_inference.py --help
 python inference/vllm_inference.py --help
 vllm --version
+
+# NNceptor Pod
+python -c 'from nnsight.modeling.vllm import VLLM; import inference.utils_inference, inference.model_loading, patching.nnceptor'
+python inference/patching_inference.py --help
 
 # Training Pod
 python -c 'import torch, axolotl, deepspeed, flash_attn; print(torch.__version__, torch.cuda.device_count())'
@@ -73,7 +78,7 @@ didn't map a token. W&B reads `WANDB_API_KEY` from the process environment.
 
 ## Storage and dependencies
 
-- Inference and training run `uv cache clean` after package installation. Use local
+- Inference, NNceptor and training run `uv cache clean` after package installation. Use local
   Pod storage for the virtual environments and the uv cache. The cleanup
   clears the entire configured uv cache, so avoid pointing it at a shared
   cache. It frees space after installation, not during the initial download.
@@ -95,6 +100,14 @@ didn't map a token. W&B reads `WANDB_API_KEY` from the process environment.
   metadata. Investigate any additional conflicts. Setup prints the exceptions,
   checks imports and runs `vllm --version`. Try a small request with each
   backend you plan to use and save `uv pip freeze` alongside experiment results.
+- NNceptor targets Linux x86_64 and CUDA 13.0. Choose this profile on a
+  fresh Pod because the regular inference profile pins a different vLLM.
+  Keep the [NNsight revision and vLLM version](nnceptor-requirements.txt)
+  aligned with `rules-learning/patching/benchmark_nnceptor/requirements.txt`.
+  The shared prompt utilities import safety-tooling. Its dependencies need
+  the [five overrides](nnceptor-overrides.txt) tested on Hendrix in
+  `check_safetytooling.sh`. Expect metadata conflicts from those overrides.
+  Setup checks the tracing and LoRA imports and CUDA visibility.
 - Training targets Linux x86_64, CUDA 13.0 and Torch 2.14.
   [Axolotl 0.22.0](https://pypi.org/project/axolotl/0.22.0/) needs Python
   3.12 or newer. It supplies the DeepSpeed version constraints through its

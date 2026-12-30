@@ -1,0 +1,8 @@
+# Python 3.12. Match rules-learning/patching/benchmark_nnceptor/requirements.txt.
+vllm==0.33.0
+nnsight[vllm] @ git+https://github.com/ndif-team/nnsight.git@7d0210669999c0ae8a8aa8978bd7123b82558830
+datasets
+wandb
+ipykernel
+# The shared inference utilities import safetytooling.data_models.
+git+https://github.com/safety-research/safety-tooling.git@ff26176c1b8c2fa16c76f465797b4d8ea6ef9812

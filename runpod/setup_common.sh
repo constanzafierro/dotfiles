@@ -2,9 +2,9 @@
 # Called by the three curl-friendly entry points after cloning the dotfiles.
 set -euo pipefail
 
-profile=${1:?Expected notebook, inference or training}
+profile=${1:?Expected notebook, inference, nnceptor or training}
 case "$profile" in
-    notebook|inference|training) ;;
+    notebook|inference|nnceptor|training) ;;
     *) echo "Unknown RunPod profile: $profile" >&2; exit 2 ;;
 esac
 cd "$HOME"
@@ -47,6 +47,27 @@ elif [[ "$profile" = training ]]; then
     uv pip install 'torch==2.14.0' 'axolotl[deepspeed]==0.22.0' \
         "$flash_url#sha256=$flash_digest" ipykernel wandb huggingface-hub
     uv cache clean
+elif [[ "$profile" = nnceptor ]]; then
+    # Use vLLM's default CUDA wheels, separate from the cu128 inference stack.
+    uv pip install --python "$HOME/.venv/bin/python" \
+        --overrides "$dotfiles/runpod/nnceptor-overrides.txt" \
+        -r "$dotfiles/runpod/nnceptor-requirements.txt"
+    uv cache clean
+
+    python - <<'PY'
+import torch, vllm, datasets, wandb
+from nnsight.modeling.vllm import VLLM
+from safetytooling.data_models import ChatMessage, MessageRole, Prompt
+from transformers import AutoConfig, AutoTokenizer
+from vllm.lora.request import LoRARequest
+from vllm.platforms import current_platform
+
+torch.cuda.init()
+if not current_platform.is_cuda():
+    raise SystemExit(f"vLLM did not detect CUDA (platform {current_platform})")
+print(f"NNceptor uses Torch {torch.__version__}, CUDA {torch.version.cuda}, "
+      f"vLLM {vllm.__version__}, {torch.cuda.device_count()} GPUs")
+PY
 else
     uv pip install --python "$HOME/.venv/bin/python" --torch-backend cu128 \
         --overrides "$dotfiles/runpod/inference-overrides.txt" \

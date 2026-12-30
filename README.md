@@ -7,12 +7,16 @@ ZSH, Tmux, Vim and ssh setup on both local/remote machines.
 
 On a fresh Linux Pod, choose **one** setup. Each command clones these dotfiles
 into `~/git/dotfiles` if needed. Run from your home directory on the Pod as root.
-Use a Linux x86_64 Pod with a CUDA 12.8-compatible driver for inference.
+Use a Linux x86_64 Pod with a driver supporting CUDA 12.8 for regular inference
+or CUDA 13.0 for NNceptor.
 Training needs a CUDA 13.0 development image with a compatible driver and compiler.
 
 ```bash
-# Inference and patching
+# Regular inference and Transformers patching
 curl -fsSL https://raw.githubusercontent.com/constanzafierro/dotfiles/master/runpod/runpod_setup.sh | bash
+
+# NNceptor patching (choose this on a fresh Pod for direct vLLM tracing)
+curl -fsSL https://raw.githubusercontent.com/constanzafierro/dotfiles/master/runpod/runpod_setup.sh | bash -s -- nnceptor
 
 # Training with Axolotl, DeepSpeed and FlashAttention
 curl -fsSL https://raw.githubusercontent.com/constanzafierro/dotfiles/master/runpod/runpod_axolotl_setup.sh | bash
